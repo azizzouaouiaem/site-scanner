@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { requireUser } from "@/lib/commerce/auth";
-import { sql } from "@/lib/commerce/store";
+import { sql, limit } from "@/lib/commerce/store";
 import { stripe } from "@/lib/commerce/billing";
 import { failure, privateHeaders } from "@/lib/commerce/http";
 export async function GET(request: Request) {
@@ -16,10 +16,12 @@ export async function GET(request: Request) {
         { status: "not_started", invoices: [] },
         { headers: privateHeaders },
       );
+    await limit("workspace-billing:" + u.id, 60);
     const api = stripe();
     const session = await api.checkout.sessions.retrieve(
       rows[0].stripe_session,
       { expand: ["payment_intent.latest_charge", "invoice"] },
+      { timeout: 10000, maxNetworkRetries: 0 },
     );
     if (session.metadata?.userId !== u.id || session.metadata?.orderId !== id)
       throw new Error("forbidden");
@@ -37,7 +39,12 @@ export async function GET(request: Request) {
         ? session.subscription
         : session.subscription?.id;
     const invoices = subscription
-      ? (await api.invoices.list({ subscription, limit: 24 })).data
+      ? (
+          await api.invoices.list(
+            { subscription, limit: 24 },
+            { timeout: 10000, maxNetworkRetries: 0 },
+          )
+        ).data
       : invoice
         ? [invoice]
         : [];

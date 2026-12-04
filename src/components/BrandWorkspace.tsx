@@ -113,7 +113,7 @@ export default function BrandWorkspace({
         .filter((s) => s.url === currentPage)
         .flatMap((s) => s.scores.map((r) => r.version)),
     ),
-  ).sort();
+  ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const currentVersion = versions.includes(version)
     ? version
     : (versions.at(-1) ?? "");
@@ -124,6 +124,13 @@ export default function BrandWorkspace({
     since,
   ).filter((s) => !until || s.date.slice(0, 10) <= until);
   const latest = history.at(-1);
+  const pointX = (index: number) => {
+    const first = Date.parse(history[0]?.date ?? "");
+    const last = Date.parse(history.at(-1)?.date ?? "");
+    return last > first
+      ? 40 + ((Date.parse(history[index]!.date) - first) / (last - first)) * 740
+      : 410;
+  };
   const sites = data?.sites.filter((s) => brandDomain(s.url) === current) ?? [];
   const orderStatus = (s: string) =>
     ({
@@ -526,15 +533,12 @@ export default function BrandWorkspace({
                                 const previous = history[j - 1]?.scores.find(
                                   (r) => r.category === c,
                                 );
-                                const x = 40 + (j * 740) / (history.length - 1);
+                                const x = pointX(j);
                                 return r ? (
                                   <g key={s.id}>
                                     {previous && (
                                       <line
-                                        x1={
-                                          40 +
-                                          ((j - 1) * 740) / (history.length - 1)
-                                        }
+                                        x1={pointX(j - 1)}
                                         y1={210 - previous.score * 1.8}
                                         x2={x}
                                         y2={210 - r.score * 1.8}
