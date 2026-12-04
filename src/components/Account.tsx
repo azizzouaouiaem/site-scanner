@@ -1,27 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import type { ScanReport } from "@/lib/types";
-type Cycle = { id: string; status: string; created_at: string };
-type Result = {
-  cycle_id: string;
-  url: string;
-  reports: ScanReport[] | null;
-  error: string | null;
-};
-type Order = {
-  id: string;
-  kind: string;
-  url: string;
-  status: string;
-  created_at: string;
-};
-type Data = {
-  user: { email: string; status: string; hasBilling: boolean };
-  sites: { id: string; url: string; next_run: string }[];
-  cycles: Cycle[];
-  results: Result[];
-};
+import BrandWorkspace from "./BrandWorkspace";
+type Data = { user: { email: string; status: string; hasBilling: boolean } };
 export default function Account({
   authenticated,
   testMode,
@@ -42,8 +23,6 @@ export default function Account({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState<Data | null>(null);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [selected, setSelected] = useState("");
   const fr = language === "fr";
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -61,25 +40,19 @@ export default function Account({
   }, []);
   const refresh = useCallback(async () => {
     try {
-      const [response, ordersResponse] = await Promise.all([
-        fetch(
-          "/api/sites" +
-            (selected ? "?cycle=" + encodeURIComponent(selected) : ""),
-          { cache: "no-store", signal: AbortSignal.timeout(15_000) },
-        ),
-        fetch("/api/orders", { cache: "no-store", signal: AbortSignal.timeout(15_000) }),
-      ]);
+      const response = await fetch("/api/sites", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(15_000),
+      });
       if (response.ok) setData(await response.json());
       else if (response.status === 401) setLogged(false);
       else throw new Error("account_unavailable");
-      if (ordersResponse.ok) setOrders((await ordersResponse.json()).orders);
-      else if (ordersResponse.status !== 401) throw new Error("orders_unavailable");
     } catch {
       setMessage(
         "Connexion interrompue, actualisez la page. / Connection interrupted; refresh this page.",
       );
     }
-  }, [selected]);
+  }, []);
   useEffect(() => {
     if (!logged) return;
     let stopped = false;
@@ -89,7 +62,10 @@ export default function Account({
       if (!stopped) timer = setTimeout(() => void poll(), 15000);
     };
     void poll();
-    return () => { stopped = true; clearTimeout(timer); };
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
   }, [logged, refresh]);
   const errors: Record<string, string> = {
     request_timeout: fr
@@ -135,9 +111,12 @@ export default function Account({
       if (!r.ok) throw new Error(value.error ?? "request_failed");
       done?.(value);
     } catch (e) {
-      const code = e instanceof Error && ["TimeoutError", "AbortError"].includes(e.name)
-        ? "request_timeout"
-        : e instanceof Error ? e.message : "";
+      const code =
+        e instanceof Error && ["TimeoutError", "AbortError"].includes(e.name)
+          ? "request_timeout"
+          : e instanceof Error
+            ? e.message
+            : "";
       setMessage(
         errors[code] ??
           (fr
@@ -238,7 +217,15 @@ export default function Account({
         <>
           <div className="mt-5 flex flex-wrap items-center gap-5">
             <p>
-              {data?.user.email} · {data?.user.status}
+              {data?.user.email} ·{" "}
+              {data?.user.status === "active" ||
+              data?.user.status === "trialing"
+                ? fr
+                  ? "Offre Site active"
+                  : "Site plan active"
+                : fr
+                  ? "Espace client"
+                  : "Client account"}
             </p>
             <button
               disabled={busy}
@@ -266,7 +253,11 @@ export default function Account({
               </button>
             )}
           </div>
-          <section className="mt-8 rounded-2xl border border-white/20 p-6">
+          <BrandWorkspace language={language} />
+          <section
+            id="new-analysis"
+            className="mt-8 rounded-2xl border border-white/20 p-6"
+          >
             <h2 className="text-xl font-bold">
               {fr ? "Choisir une offre" : "Choose a plan"}
             </h2>
@@ -346,155 +337,6 @@ export default function Account({
                       : "Continue to Stripe"}
               </button>
             </form>
-          </section>
-          <section className="mt-10">
-            <h2 className="text-xl font-bold">
-              {fr ? "Mes rapports PDF" : "My PDF reports"}
-            </h2>
-            <div className="mt-4 space-y-4">
-              {orders
-                .filter((o) => o.kind === "pdf")
-                .map((o) => (
-                  <article
-                    key={o.id}
-                    className="rounded-xl border border-white/20 p-4"
-                  >
-                    <p className="break-all">{o.url}</p>
-                    <p>
-                      {o.status} ·{" "}
-                      {new Date(o.created_at).toLocaleDateString(language)}
-                    </p>
-                    {o.status === "ready" && (
-                      <a
-                        href={"/api/pdf?id=" + o.id}
-                        className="mt-3 inline-block underline"
-                      >
-                        {fr ? "Télécharger le PDF" : "Download PDF"}
-                      </a>
-                    )}
-                    {["paid", "failed"].includes(o.status) && (
-                      <button
-                        disabled={busy}
-                        className="mt-3 underline"
-                        onClick={() =>
-                          action(
-                            "/api/orders",
-                            { id: o.id },
-                            () => void refresh(),
-                          )
-                        }
-                      >
-                        {fr
-                          ? "Relancer sans nouveau paiement"
-                          : "Retry without another payment"}
-                      </button>
-                    )}
-                  </article>
-                ))}
-              {!orders.some((o) => o.kind === "pdf") && (
-                <p className="text-white/65">
-                  {fr
-                    ? "Aucun achat PDF pour le moment."
-                    : "No PDF purchases yet."}
-                </p>
-              )}
-            </div>
-          </section>
-          <section className="mt-10">
-            <h2 className="text-xl font-bold">
-              {fr
-                ? "Suivi hebdomadaire et historique"
-                : "Weekly monitoring and history"}
-            </h2>
-            {data?.sites.map((s) => (
-              <p key={s.id} className="mt-3 break-all">
-                {s.url} · {fr ? "Prochain bilan" : "Next scan"} :{" "}
-                {new Date(s.next_run).toLocaleDateString(language)}
-              </p>
-            ))}
-            {data?.cycles.length ? (
-              <>
-                <label className="mt-5 block">
-                  {fr ? "Choisir un bilan" : "Select a run"}
-                  <select
-                    className="ml-3 rounded border border-white/30 bg-[#15151a] p-2"
-                    value={selected || data.cycles[0]?.id}
-                    onChange={(e) => setSelected(e.target.value)}
-                  >
-                    {data.cycles.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {new Date(c.created_at).toLocaleString(language)} ·{" "}
-                        {c.status}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <div className="mt-5 space-y-4">
-                  {data.results
-                    .filter(
-                      (r) => r.cycle_id === (selected || data.cycles[0]?.id),
-                    )
-                    .map((r) => (
-                      <article
-                        className="rounded-xl border border-white/20 p-4"
-                        key={r.url}
-                      >
-                        <h3 className="break-all font-bold">{r.url}</h3>
-                        {r.error ? (
-                          <p>
-                            {fr
-                              ? "Page inaccessible : aucun score attribué."
-                              : "Page unavailable: no score assigned."}
-                          </p>
-                        ) : (
-                          r.reports?.map((report) => (
-                            <details className="mt-3" key={report.scanType}>
-                              <summary className="cursor-pointer">
-                                {report.scanType} — {report.score}/100 ·{" "}
-                                {report.issues.length}{" "}
-                                {fr ? "constats" : "findings"}
-                              </summary>
-                              <p className="mt-2 text-xs text-white/65">
-                                Site Scanner v{report.methodologyVersion} ·{" "}
-                                {report.passedRuleCount}{" "}
-                                {fr ? "contrôles réussis" : "passed checks"}
-                              </p>
-                              <ul className="mt-2 space-y-2">
-                                {report.issues.map((i) => (
-                                  <li key={i.ruleId}>
-                                    <strong>
-                                      {i.impact} · {i.help}
-                                    </strong>
-                                    <p>{i.description}</p>
-                                    {i.sampleTargets.length > 0 && (
-                                      <code className="block break-all text-sm text-white/70">
-                                        {i.sampleTargets.join(" | ")}
-                                      </code>
-                                    )}
-                                  </li>
-                                ))}
-                              </ul>
-                              {!report.issues.length && (
-                                <p>
-                                  {fr
-                                    ? "Aucun échec détecté parmi les contrôles applicables."
-                                    : "No failures detected among applicable checks."}
-                                </p>
-                              )}
-                            </details>
-                          ))
-                        )}
-                      </article>
-                    ))}
-                </div>
-              </>
-            ) : (
-              <p className="mt-3 text-white/65">
-                {fr
-                  ? "Le premier bilan démarre après validation du paiement. Les suivants sont programmés chaque semaine. Les courriels indiquent les nouveaux constats et baisses de score."
-                  : "The first scan starts after payment confirmation. Subsequent runs are scheduled weekly. Emails highlight new findings and score regressions."}
-              </p>
-            )}
           </section>
         </>
       )}
