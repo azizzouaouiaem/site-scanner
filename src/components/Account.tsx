@@ -40,7 +40,7 @@ export default function Account({
   }, []);
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch("/api/sites", {
+      const response = await fetch("/api/sites?summary=1", {
         cache: "no-store",
         signal: AbortSignal.timeout(15_000),
       });
@@ -55,17 +55,7 @@ export default function Account({
   }, []);
   useEffect(() => {
     if (!logged) return;
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const poll = async () => {
-      await refresh();
-      if (!stopped) timer = setTimeout(() => void poll(), 15000);
-    };
-    void poll();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
+    void refresh();
   }, [logged, refresh]);
   const errors: Record<string, string> = {
     request_timeout: fr

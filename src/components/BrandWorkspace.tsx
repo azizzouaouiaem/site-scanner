@@ -62,10 +62,11 @@ export default function BrandWorkspace({
     try {
       const r = await fetch("/api/workspace", {
         cache: "no-store",
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(30000),
       });
       if (!r.ok) throw Error();
       setData(await r.json());
+      setMessage("");
     } catch {
       setMessage(
         language === "fr"
@@ -79,7 +80,7 @@ export default function BrandWorkspace({
     let timer: ReturnType<typeof setTimeout>;
     async function poll() {
       await refresh();
-      if (!stopped) timer = setTimeout(() => void poll(), 30000);
+      if (!stopped) timer = setTimeout(() => void poll(), 120000);
     }
     void poll();
     return () => {
@@ -151,7 +152,7 @@ export default function BrandWorkspace({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ domain: current, name }),
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(30000),
       });
       if (!r.ok) throw Error();
       await refresh();

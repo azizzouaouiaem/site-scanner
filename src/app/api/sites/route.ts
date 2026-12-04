@@ -4,7 +4,19 @@ import { failure, privateHeaders } from "@/lib/commerce/http";
 export async function GET(request: Request) {
   try {
     const u = await requireUser();
-    const requested = new URL(request.url).searchParams.get("cycle");
+    const params = new URL(request.url).searchParams;
+    if (params.get("summary") === "1")
+      return Response.json(
+        {
+          user: {
+            email: u.email,
+            status: u.subscription_status,
+            hasBilling: !!u.stripe_customer,
+          },
+        },
+        { headers: privateHeaders },
+      );
+    const requested = params.get("cycle");
     if (requested && !/^[a-f0-9-]{36}$/.test(requested))
       throw new Error("invalid_input");
     const [sites, cycles] = await Promise.all([
