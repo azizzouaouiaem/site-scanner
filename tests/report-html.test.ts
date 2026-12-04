@@ -41,3 +41,8 @@ test("zero evaluated checks are inconclusive, not a clean result", () => {
   assert.match(html,/Cette analyse ne permet pas de conclure/);
   assert(!html.includes("Aucun problème détecté par ces contrôles"));
 });
+
+test("embedded report priorities stay inside srcdoc rather than navigating to the scanned app", () => {
+  assert.match(renderScanReportHtml(reportFixture,{embedded:true}), /href="about:srcdoc#finding-1"/);
+  assert.match(renderScanReportHtml(reportFixture), /href="#finding-1"/);
+});

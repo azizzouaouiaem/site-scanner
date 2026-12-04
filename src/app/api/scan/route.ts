@@ -122,7 +122,7 @@ export async function POST(request: Request) {
       businessImpacts: report.businessImpacts,
       finalUrl: report.finalUrl,
       reportUrl: null,
-      reportHtml: renderScanReportHtml(report),
+      reportHtml: renderScanReportHtml(report, { embedded: true }),
     });
   } catch (error) {
     if (error instanceof ScanAccessDeniedError) {

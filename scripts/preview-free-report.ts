@@ -13,6 +13,8 @@ async function main() {
 await mkdir("output/report-preview",{recursive:true});
 for (const language of ["en","fr"] as const)
   await writeFile(`output/report-preview/${language}.html`,renderScanReportHtml({...report,language}));
+const embedded = renderScanReportHtml({...report,language:"fr"}, {embedded:true});
+await writeFile("output/report-preview/embedded.html", `<!doctype html><html lang="fr"><head><title>Embedded report test</title></head><body style="margin:0"><iframe title="Report" sandbox="" style="width:100%;height:100vh;border:0" srcdoc="${embedded.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}"></iframe></body></html>`);
 console.log("Wrote synthetic FR/EN report previews; no website or AI provider called.");
 
 }
