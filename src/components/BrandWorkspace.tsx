@@ -357,7 +357,7 @@ export default function BrandWorkspace({
             <>
               <div className={styles.stats}>
                 <article>
-                  <span>{text("Pages analysées", "Pages analyzed")}</span>
+                  <span>{text("Pages répertoriées", "Pages recorded")}</span>
                   <strong>{pages.length}</strong>
                   <small>
                     {text(
@@ -760,7 +760,16 @@ export default function BrandWorkspace({
                         </strong>
                         <p>{o.url}</p>
                         <small>
-                          {date(o.created_at)} · {orderStatus(o.status)}
+                          {date(o.created_at)} ·{" "}
+                          {o.kind === "site" &&
+                          ["paid", "ready", "processing", "running"].includes(
+                            o.status,
+                          )
+                            ? text(
+                                "Offre Site · détails dans Suivi",
+                                "Site plan · see Monitoring",
+                              )
+                            : orderStatus(o.status)}
                         </small>
                       </div>
                       <button
