@@ -7,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Site Scanner — SEO, accessibilité et suivi web",
   description:
-    "Audits de pages web, suivi hebdomadaire et recommandations techniques en PDF. SEO, accessibilité, performance et préparation technique IA.",
+    "Analyses de pages web, suivi hebdomadaire et recommandations techniques en PDF. SEO, accessibilité, performance et préparation technique IA.",
 };
 
 export default function RootLayout({

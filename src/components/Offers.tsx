@@ -22,7 +22,7 @@ export default function Offers({
       <h2 className="text-xl font-bold">
         {fr
           ? "Un diagnostic ou un suivi durable"
-          : "One audit or ongoing monitoring"}
+          : "One analysis or ongoing monitoring"}
       </h2>
       <p className="mt-2 text-sm text-white/65">
         {fr
@@ -53,8 +53,8 @@ export default function Offers({
             name: fr ? "PDF technique IA" : "AI technical PDF",
             price: "9,99 $ CA",
             detail: fr
-              ? "Achat unique : 1 URL, 4 audits. Recommandations IA par constat, exemples indicatifs et tests de validation. Aucun correctif automatique."
-              : "One-time: 1 URL, 4 audits. AI recommendations for each finding, illustrative examples and verification steps. No automatic fixes.",
+              ? "Achat unique : 1 URL, 4 analyses. Recommandations IA par constat, exemples indicatifs et tests de validation. Aucun correctif automatique."
+              : "One-time: 1 URL, 4 analyses. AI recommendations for each finding, illustrative examples and verification steps. No automatic fixes.",
             kind: "pdf",
             cta: fr ? "Obtenir mon PDF" : "Get my PDF",
           },

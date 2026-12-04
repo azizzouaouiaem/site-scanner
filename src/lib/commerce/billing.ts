@@ -34,7 +34,7 @@ export const products = {
   },
   pdf: {
     amount: 999,
-    name: "Site Scanner — PDF technique IA (1 page, 4 audits)",
+    name: "Site Scanner — PDF technique IA (1 page, 4 analyses)",
     recurring: false,
   },
 } as const;

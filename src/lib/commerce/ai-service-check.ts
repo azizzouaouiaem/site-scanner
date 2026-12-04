@@ -20,7 +20,7 @@ const reports = [
         impact: "moderate",
         help: "La page de test ne contient pas de balise title.",
         description:
-          "Constat synthétique pour vérifier la connexion IA, pas un audit réel.",
+          "Constat synthétique pour vérifier la connexion IA, pas une analyse réelle.",
         sampleTargets: ["head"],
         occurrences: 1,
       },

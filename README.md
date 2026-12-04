@@ -1,6 +1,6 @@
 # Site Scanner
 
-Bilingual Next.js application: free single-page audits, Site monitoring (CA$29/month,
+Bilingual Next.js application: free single-page analyses, Site monitoring (CA$29/month,
 one website, up to 25 internally linked same-origin pages), and an independent
 one-time technical AI PDF (CA$9.99, one URL across four categories).
 
@@ -10,7 +10,7 @@ Node >=22.13 (production Node 24). `npm ci`, then `npm run dev`.
 Local Chromium: `npx playwright-core install chromium`.
 `npm run build`, `npm run lint`, `npm test`.
 
-Audits run Chromium and axe-core. GEO measures **technical readiness**, never actual
+Analyses run Chromium and axe-core. GEO measures **technical readiness**, never actual
 AI mentions or citations. `/methodology` documents score v2, check counts, thresholds,
 manual review and lab measurement limitations. An excellent score retains its report.
 
@@ -43,7 +43,7 @@ One no-repository agent is launched per PDF attempt, without repo access, enviro
 secrets, MCP servers or PR creation in the request. Its prompt asks for JSON in the final
 assistant reply and forbids tools or external actions. Cursor's agent runtime still has
 its own capabilities and account policies; this prompt is not a sandbox permission control.
-Only audit findings are sent; never email addresses, order IDs or payment data.
+Only analysis findings are sent; never email addresses, order IDs or payment data.
 The agent ID is deterministic per order attempt, so a retry recovers the existing run
 after a lost response instead of starting another charged agent. Workflow sleeps between
 status checks without holding a function open. After 10 minutes, an API failure, a failed
@@ -68,10 +68,10 @@ The customer purchases a report based on observed findings, not source-repositor
 analysis or guaranteed exhaustive detection. AI never alters scores. Each output
 batch must include each supplied finding exactly once. Recommendations and evidence
 are persisted, so a failed PDF can be retried without charging again. The AI is not
-called for the free or recurring Site audits.
+called for the free or recurring Site analyses.
 
 Until configuration is complete, checkout is rejected server-side with 503 and the
-account page disables purchase buttons. Free audits remain available. Do not enable
+account page disables purchase buttons. Free analyses remain available. Do not enable
 live payments until both the Site and PDF fulfillment paths are tested.
 
 ### Supabase
@@ -115,7 +115,7 @@ until Stripe ends the subscription. Replays do not create duplicate initial cycl
 
 Vercel Workflow SDK checkpoints processing steps; closing a browser does not stop work.
 A daily authenticated Vercel Cron dispatcher starts due weekly site cycles and recovers
-queued PDF jobs. Each page audit is one workflow step; up to 25 pages are discovered
+queued PDF jobs. Each page analysis is one workflow step; up to 25 pages are discovered
 breadth-first, same origin only, excluding fragments, query URLs, downloads and common
 mutating routes. Blocked pages record errors and never receive a fabricated score.
 Each scan compares matching pages with the preceding completed/partial cycle using the
@@ -137,7 +137,7 @@ limits and usage in Vercel before scaling; no hosting-plan upgrade is performed 
   `scanner_test_` to include actual schema, RLS, concurrent-cycle and atomic-limit tests.
 - `npm run lint` and `npm run build` validate the application and workflow compilation.
 - `npx tsx scripts/preview-pdf.ts`: deterministic layout fixture, no provider call.
-  Writes ignored PDF/HTML output under output/pdf. It is not a real AI-generated audit.
+  Writes ignored PDF/HTML output under output/pdf. It is not a real AI-generated analysis.
 
 ### Before enabling payments
 

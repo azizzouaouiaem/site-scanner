@@ -317,8 +317,8 @@ export default function Account({
                   />{" "}
                   PDF — 9,99 $ CA ·{" "}
                   {fr
-                    ? "achat unique, 1 URL, 4 audits et recommandations IA. Non inclus dans Site."
-                    : "one-time purchase, 1 URL, 4 audits and AI recommendations. Separate from Site."}
+                    ? "achat unique, 1 URL, 4 analyses et recommandations IA. Non inclus dans Site."
+                    : "one-time purchase, 1 URL, 4 analyses and AI recommendations. Separate from Site."}
                 </label>
               </fieldset>
               <p className="text-sm text-white/70">

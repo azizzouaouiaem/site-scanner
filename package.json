@@ -2,7 +2,7 @@
   "name": "site-scanner",
   "version": "2.0.0",
   "private": true,
-  "description": "Audits web bilingues, suivi hebdomadaire et rapports techniques PDF.",
+  "description": "Analyses web bilingues, suivi hebdomadaire et rapports techniques PDF.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
