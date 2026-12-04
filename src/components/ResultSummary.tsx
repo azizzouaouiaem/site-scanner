@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n";
+import { reportIssueCopy } from "@/lib/report-copy";
 import { formatMinutes } from "@/lib/scoring";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useId } from "react";
 import type { AxeImpact, Language, ScanType } from "@/lib/types";
 
 export interface ScanSummary {
@@ -46,13 +47,24 @@ export default function ResultSummary({
   const strings = t(language);
   const [isReportOpen, setIsReportOpen] = useState(false);
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const reportButtonRef = useRef<HTMLButtonElement>(null);
+  const reportHeadingId = useId();
   useEffect(() => {
-    if (!isReportOpen) return undefined;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsReportOpen(false);
+    if (!isReportOpen) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const opener = reportButtonRef.current;
+    const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
+    closeRef.current?.focus();
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      opener?.focus();
     };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isReportOpen]);
 
   return (
@@ -117,7 +129,7 @@ export default function ResultSummary({
                 />
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-white">
-                    {issue.help}
+                    {reportIssueCopy(issue.ruleId, summary.scanType, language).title}
                   </div>
                   <div className="text-xs text-white/75">
                     {strings.occurrences(issue.occurrences)}
@@ -152,6 +164,7 @@ export default function ResultSummary({
       {(summary.reportUrl || summary.reportHtml) && (
         <button
           type="button"
+          ref={reportButtonRef}
           onClick={() => setIsReportOpen(true)}
           className="report-cta mt-6 self-center"
         >
@@ -172,15 +185,21 @@ export default function ResultSummary({
 
       {isReportOpen && (summary.reportUrl || summary.reportHtml) && (
         <dialog
-          open
+          ref={dialogRef}
           className="report-modal"
-          aria-label={strings.viewHtmlReport}
+          aria-labelledby={reportHeadingId}
+          onCancel={() => setIsReportOpen(false)}
+          onClose={() => setIsReportOpen(false)}
         >
           <div className="report-modal__panel">
             <div className="report-modal__header">
-              <span>{strings.viewHtmlReport}</span>
+              <div>
+                <h2 id={reportHeadingId}>{language === "fr" ? "Votre plan d’action" : "Your action plan"}</h2>
+                <p>{language === "fr" ? "Synthèse et priorités · 1 page analysée" : "Overview and priorities · 1 page analyzed"}</p>
+              </div>
               <button
                 type="button"
+                ref={closeRef}
                 onClick={() => setIsReportOpen(false)}
                 className="report-modal__close"
                 aria-label={strings.closeReport}

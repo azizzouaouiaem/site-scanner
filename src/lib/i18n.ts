@@ -29,7 +29,7 @@ export const translations = {
       "Submitted URLs and technical scan metadata are stored to improve this tool and understand usage.",
     resultsTitle: "Scan complete",
     resultsSubtitle: () => "Your scan results are ready below.",
-    viewHtmlReport: "View a preview of the detailed report",
+    viewHtmlReport: "View my priorities and action plan",
     closeReport: "Close detailed report",
     congratulations:
       "Few issues detected by these automated checks. Review the full report and its limits; manual checks may still be needed.",
@@ -93,7 +93,7 @@ export const translations = {
     resultsTitle: "Analyse terminée",
     resultsSubtitle: () =>
       "Les résultats de votre analyse sont prêts ci-dessous.",
-    viewHtmlReport: "Voir un aperçu du rapport détaillé",
+    viewHtmlReport: "Voir mes priorités et mon plan d’action",
     closeReport: "Fermer le rapport détaillé",
     congratulations:
       "Peu de problèmes détectés par ces contrôles automatiques. Consultez le rapport complet et ses limites ; des vérifications manuelles restent nécessaires.",
